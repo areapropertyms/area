@@ -3,10 +3,9 @@ require('dotenv').config();
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
-const cron = require('node-cron');
 const cors = require('cors');
+const { randomUUID } = require('crypto');
 
-const { runDailyReport } = require('./services/dailyReports');
 const { appendToSheet } = require('./services/googleSheets');
 
 const app = express();
@@ -14,62 +13,15 @@ const app = express();
 const root = __dirname;
 const port = process.env.PORT || 3000;
 
-const data = path.join(root, 'data');
 const pdf = path.join(
   root,
   'private',
   'sample-property-brochure.pdf'
 );
 
-const timezone =
-  process.env.REPORT_TIMEZONE || 'Asia/Kolkata';
-
-const schedule =
-  process.env.REPORT_CRON || '0 18 * * *';
-
-fs.mkdirSync(data, { recursive: true });
-
-for (const file of ['leads.json', 'enquiries.json']) {
-  const target = path.join(data, file);
-
-  if (!fs.existsSync(target)) {
-    fs.writeFileSync(target, '[]\n');
-  }
-}
-
 app.use(cors());
 app.use(express.json({ limit: '30kb' }));
 app.use(express.static(path.join(root, 'public')));
-
-function save(file, obj) {
-  let records = [];
-
-  try {
-    records = JSON.parse(
-      fs.readFileSync(file, 'utf8')
-    );
-
-    if (!Array.isArray(records)) {
-      records = [];
-    }
-  } catch (_) {
-    records = [];
-  }
-
-  records.push({
-    ...obj,
-    createdAt: new Date().toISOString()
-  });
-
-  const temp = `${file}.${process.pid}.tmp`;
-
-  fs.writeFileSync(
-    temp,
-    JSON.stringify(records, null, 2)
-  );
-
-  fs.renameSync(temp, file);
-}
 
 const clean = (value, max = 500) =>
   typeof value === 'string'
@@ -84,8 +36,10 @@ const phoneOK = (value) =>
  */
 app.post('/api/brochure', async (req, res) => {
   try {
-    const name = clean(req.body.name, 100);
-    const phone = clean(req.body.phone, 10);
+    const body = req.body || {};
+
+    const name = clean(body.name, 100);
+    const phone = clean(body.phone, 30);
 
     if (name.length < 2 || !phoneOK(phone)) {
       return res.status(400).json({
@@ -100,36 +54,31 @@ app.post('/api/brochure', async (req, res) => {
       });
     }
 
-    save(path.join(data, 'leads.json'), {
+    await appendToSheet('Leads', [
+      randomUUID(),
       name,
       phone,
-      source: 'brochure'
-    });
+      'Brochure',
+      new Date().toISOString(),
+      'PENDING',
+      'PENDING'
+    ]);
 
-    try {
-      await appendToSheet('Leads', [
-        Date.now(),
-        name,
-        phone,
-        'Brochure',
-        new Date().toISOString()
-      ]);
-    } catch (error) {
-      console.error(
-        'Google Sheets lead sync failed:',
-        error.message
-      );
-    }
+    console.log('Lead saved to Google Sheets');
 
     return res.download(
       pdf,
       'Estate-Co-Sample-Brochure.pdf'
     );
+
   } catch (error) {
-    console.error(error);
+    console.error(
+      'Lead storage failed:',
+      error.message
+    );
 
     return res.status(500).json({
-      message: 'Server error'
+      message: 'Unable to save your details. Please try again.'
     });
   }
 });
@@ -139,13 +88,15 @@ app.post('/api/brochure', async (req, res) => {
  */
 app.post('/api/enquiry', async (req, res) => {
   try {
+    const body = req.body || {};
+
     const enquiry = {
-      name: clean(req.body.name, 100),
-      phone: clean(req.body.phone, 10),
-      email: clean(req.body.email, 150),
-      address: clean(req.body.address, 250),
-      property: clean(req.body.property, 160),
-      message: clean(req.body.message, 1000)
+      name: clean(body.name, 100),
+      phone: clean(body.phone, 30),
+      email: clean(body.email, 150),
+      address: clean(body.address, 250),
+      property: clean(body.property, 160),
+      message: clean(body.message, 1000)
     };
 
     if (
@@ -170,28 +121,20 @@ app.post('/api/enquiry', async (req, res) => {
       });
     }
 
-    save(path.join(data, 'enquiries.json'), {
-      ...enquiry,
-      source: 'website'
-    });
+    await appendToSheet('Enquiries', [
+      randomUUID(),
+      enquiry.name,
+      enquiry.phone,
+      enquiry.email,
+      enquiry.address,
+      enquiry.property,
+      enquiry.message,
+      new Date().toISOString(),
+      'PENDING',
+      'PENDING'
+    ]);
 
-    try {
-      await appendToSheet('Enquiries', [
-        Date.now(),
-        enquiry.name,
-        enquiry.phone,
-        enquiry.email,
-        enquiry.address,
-        enquiry.property,
-        enquiry.message,
-        new Date().toISOString()
-      ]);
-    } catch (error) {
-      console.error(
-        'Google Sheets enquiry sync failed:',
-        error.message
-      );
-    }
+    console.log('Enquiry saved to Google Sheets');
 
     return res.json({
       message: 'Saved',
@@ -203,11 +146,15 @@ app.post('/api/enquiry', async (req, res) => {
         `Address: ${enquiry.address || 'Not provided'}. ` +
         `Message: ${enquiry.message || 'None'}`
     });
+
   } catch (error) {
-    console.error(error);
+    console.error(
+      'Enquiry storage failed:',
+      error.message
+    );
 
     return res.status(500).json({
-      message: 'Server error'
+      message: 'Unable to save your enquiry. Please try again.'
     });
   }
 });
@@ -217,44 +164,15 @@ app.post('/api/enquiry', async (req, res) => {
  */
 app.get('/api/health', (_, res) => {
   res.json({
-    status: 'ok'
+    status: 'ok',
+    storage: 'google-sheets'
   });
 });
 
 /**
- * Daily report scheduler
+ * Start server
  */
-if (!cron.validate(schedule)) {
-  throw new Error(
-    `Invalid REPORT_CRON expression: ${schedule}`
-  );
-}
-
-cron.schedule(
-  schedule,
-  () => {
-    console.log(
-      `[daily-report] Scheduled run started (${schedule}, ${timezone})`
-    );
-
-    runDailyReport().catch((error) => {
-      console.error(
-        '[daily-report] Scheduled run error:',
-        error.message
-      );
-    });
-  },
-  {
-    timezone
-  }
-);
-
-app.listen(port, () => {
-  console.log(
-    `Estate & Co. running at http://localhost:${port}`
-  );
-
-  console.log(
-    `Daily report scheduled for ${schedule} (${timezone})`
-  );
+app.listen(port, '0.0.0.0', () => {
+  console.log(`Estate & Co. running on port ${port}`);
+  console.log('Storage: Google Sheets');
 });
