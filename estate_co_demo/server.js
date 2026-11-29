@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const cron = require('node-cron');
 const { runDailyReport } = require('./services/dailyReports');
+const { appendToSheet } = require("./services/googleSheets");
 
 const app = express();
 const root = __dirname;
@@ -51,6 +52,14 @@ app.post('/api/brochure', (req, res) => {
   return res.download(pdf, 'Estate-Co-Sample-Brochure.pdf');
 });
 
+await appendToSheet("Leads", [
+    id,
+    name,
+    phone,
+    property,
+    new Date().toISOString()
+]);
+
 app.post('/api/enquiry', (req, res) => {
   const enquiry = {
     name: clean(req.body.name, 100),
@@ -72,6 +81,16 @@ app.post('/api/enquiry', (req, res) => {
     whatsappText: `Hello, I am ${enquiry.name}. Interested in ${enquiry.property}. Mobile: ${enquiry.phone}. Email: ${enquiry.email || 'Not provided'}. Address: ${enquiry.address || 'Not provided'}. Message: ${enquiry.message || 'None'}`
   });
 });
+
+await appendToSheet("Enquiries", [
+    id,
+    name,
+    phone,
+    email,
+    address,
+    property,
+    new Date().toISOString()
+]);
 
 app.get('/api/health', (_, res) => res.json({ status: 'ok' }));
 
