@@ -1,116 +1,49 @@
-// ⚠️ REPLACE THIS with your actual Render URL (no trailing slash)
-const BACKEND_URL = "https://area-502e.onrender.com";
-
-document.querySelectorAll(".year").forEach(x => x.textContent = new Date().getFullYear());
-const menu = document.querySelector(".hamb"), nav = document.querySelector("nav");
-menu?.addEventListener("click", () => nav.classList.toggle("show"));
-
-function card(p) {
-  return `<article class="property-card"><a class="property-photo" href="property.html?id=${p.id}"><img src="${p.images[0]}" alt="${p.name}"><span>${p.type}</span><b>↗</b></a><div class="property-info"><small>${p.location}</small><h3><a href="property.html?id=${p.id}">${p.name}</a></h3><div class="property-bottom"><strong>${p.priceLabel}</strong><a href="property.html?id=${p.id}">View details ↗</a></div></div></article>`;
-}
-
-let f = document.getElementById("featured-grid");
-if (f) f.innerHTML = PROPERTIES.slice(0, 3).map(card).join("");
-
-let all = document.getElementById("all-properties");
-if (all) {
-  let s = document.getElementById("search"), c = document.getElementById("category"), o = document.getElementById("sort"), n = document.getElementById("count");
-  function draw() {
-    let a = PROPERTIES.filter(p => (c.value === "all" || p.type === c.value) && (`${p.name} ${p.location}`).toLowerCase().includes(s.value.toLowerCase()));
-    if (o.value === "low") a.sort((x, y) => x.price - y.price);
-    if (o.value === "high") a.sort((x, y) => y.price - x.price);
-    all.innerHTML = a.length ? a.map(card).join("") : "<p>No matching listings found.</p>";
-    n.textContent = `${a.length} properties found`;
-  }
-  [s, c, o].forEach(x => x.addEventListener("input", draw));
-  draw();
-}
-
-// 1. Brochure Form (Updated with BACKEND_URL)
-const bf = document.getElementById("brochure-form");
-bf?.addEventListener("submit", async e => {
-  e.preventDefault();
-  let name = document.getElementById("b-name").value.trim(),
-      phone = document.getElementById("b-phone").value.trim(),
-      st = document.getElementById("brochure-status"),
-      btn = bf.querySelector("button");
-
-  if (name.length < 2 || !/^[6-9]\d{9}$/.test(phone)) {
-    st.textContent = "Enter a valid name and 10-digit Indian mobile number.";
-    return;
-  }
-  btn.disabled = true;
-  st.textContent = "Submitting…";
-  try {
-    let r = await fetch(`${BACKEND_URL}/api/brochure`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, phone })
-    });
-    if (!r.ok) {
-      let d = await r.json();
-      throw Error(d.message);
-    }
-    let blob = await r.blob(),
-        u = URL.createObjectURL(blob),
-        a = document.createElement("a");
-    a.href = u;
-    a.download = "Estate-Co-Sample-Brochure.pdf";
-    a.click();
-    URL.revokeObjectURL(u);
-    st.textContent = "Details saved. Brochure download started.";
-    bf.reset();
-  } catch (err) {
-    st.textContent = err.message + " Is the Node server running?";
-  } finally {
-    btn.disabled = false;
-  }
-});
-
-// 2. Enquiry Form (Updated with BACKEND_URL)
-const ef = document.getElementById("enquiry-form");
-ef?.addEventListener("submit", async e => {
-  e.preventDefault();
-  let v = id => document.getElementById(id).value.trim(),
-      x = {
-        name: v("e-name"),
-        phone: v("e-phone"),
-        email: v("e-email"),
-        address: v("e-address"),
-        property: v("e-property"),
-        message: v("e-message")
-      },
-      st = document.getElementById("enquiry-status"),
-      btn = ef.querySelector("button");
-
-  if (x.name.length < 2 || !/^[6-9]\d{9}$/.test(x.phone) || !x.property) {
-    st.textContent = "Enter a valid name, mobile and property.";
-    return;
-  }
-  if (x.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x.email)) {
-    st.textContent = "Enter a valid email.";
-    return;
-  }
-  btn.disabled = true;
-  try {
-    let r = await fetch(`${BACKEND_URL}/api/enquiry`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(x)
-    }),
-    d = await r.json();
-    if (!r.ok) throw Error(d.message);
-    let no = (SITE_CONFIG.whatsappNumber || "").replace(/\D/g, "");
-    if (no === "919999999999") {
-      st.textContent = "Enquiry saved. Set the real WhatsApp number in js/config.js.";
-      return;
-    }
-    st.textContent = "Enquiry saved. Opening WhatsApp…";
-    window.open(`https://wa.me/${no}?text=${encodeURIComponent(d.whatsappText)}`, "_blank", "noopener");
-    ef.reset();
-  } catch (err) {
-    st.textContent = err.message + " Is the Node server running?";
-  } finally {
-    btn.disabled = false;
-  }
-});
+"use strict";
+const config=window.SITE_CONFIG||{};
+const local=["localhost","127.0.0.1"].includes(location.hostname);
+const API=local||location.hostname.endsWith(".onrender.com")?location.origin:(config.apiBase||"").replace(/\/$/,"");
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const byId=id=>document.getElementById(id);
+const available=p=>config.showSampleListings!==false||!p.sample;
+const sales=(window.PROPERTIES||[]).filter(available).map(p=>({...p,kind:"buy"}));
+const rentals=(window.RENTALS||[]).filter(available).map(p=>({...p,kind:"rent"}));
+const catalogue=[...sales,...rentals];
+const detailUrl=p=>"property.html?id="+encodeURIComponent(p.id)+(p.kind==="rent"?"&mode=rent":"");
+const selectedProp=p=>p.name+" — "+p.location+" ("+(p.kind==="rent"?"Rent":"Sale")+")";
+let saved=new Set();try{saved=new Set(JSON.parse(localStorage.getItem("area-saved")||"[]"))}catch{}
+function toggleSave(id){saved.has(id)?saved.delete(id):saved.add(id);try{localStorage.setItem("area-saved",JSON.stringify([...saved]))}catch{}document.querySelectorAll("[data-save]").forEach(b=>{b.setAttribute("aria-pressed",String(saved.has(b.dataset.save)));b.textContent=saved.has(b.dataset.save)?"♥":"♡";b.setAttribute("aria-label",saved.has(b.dataset.save)?"Remove saved property":"Save property")});}
+function card(p){return `<article class="property-card"><div class="photo-wrap"><a class="property-photo" href="${detailUrl(p)}"><img src="${esc(p.images[0])}" alt="${esc(p.name)}" loading="lazy"><span>${p.kind==="rent"?"FOR RENT":"FOR SALE"}</span></a><button type="button" class="save" data-save="${esc(p.id)}" aria-pressed="${saved.has(p.id)}" aria-label="${saved.has(p.id)?"Remove saved property":"Save property"}">${saved.has(p.id)?"♥":"♡"}</button></div><div class="property-info"><small>${esc(p.location)}</small><h3><a href="${detailUrl(p)}">${esc(p.name)}</a></h3><div class="price">${esc(p.priceLabel)}</div><div class="property-specs"><span>${esc(p.area)}</span><span>·</span><span>${esc(p.kind==="rent"&&p.bedrooms?p.bedrooms+" BHK":p.type)}</span></div><div class="property-bottom"><span class="${p.sample?"sample-tag":"status-tag"}">${p.sample?"Sample listing":esc(p.status||"Available")}</span><a class="text-link" href="${detailUrl(p)}">View details ↗</a></div></div></article>`}
+document.querySelectorAll(".year").forEach(e=>e.textContent=new Date().getFullYear());
+const menu=document.querySelector(".hamb"),nav=byId("main-navigation");
+menu?.addEventListener("click",()=>menu.setAttribute("aria-expanded",String(nav.classList.toggle("show"))));
+nav?.addEventListener("click",e=>{if(e.target.closest("a")){nav.classList.remove("show");menu?.setAttribute("aria-expanded","false")}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){nav?.classList.remove("show");menu?.setAttribute("aria-expanded","false")}});
+window.addEventListener("scroll",()=>document.querySelector(".header")?.classList.toggle("scrolled",scrollY>10),{passive:true});
+const number=String(config.whatsappNumber||"").replace(/\D/g,"");
+if(/^\d{10,15}$/.test(number)&&number!=="919999999999")document.querySelectorAll(".wa-contact").forEach(a=>{a.href="https://wa.me/"+number;a.target="_blank";a.rel="noopener"});
+function display(id,items){const el=byId(id);if(el)el.innerHTML=items.length?items.map(card).join(""):'<p class="empty">No properties listed yet. Please contact us for available options.</p>';}
+display("featured-grid",sales.slice(0,3));display("featured-rentals",rentals.slice(0,3));
+function fillTypes(select,items){if(!select)return;select.querySelectorAll("option:not(:first-child)").forEach(o=>o.remove());[...new Set(items.map(p=>p.type))].sort().forEach(t=>select.add(new Option(t,t)));}
+let draw=()=>{};
+const listing=document.querySelector("[data-listing]");
+if(listing){const more=listing.querySelector(".mobile-filter-toggle");if(more)more.onclick=()=>{const open=listing.querySelector(".filters").classList.toggle("expanded");more.setAttribute("aria-expanded",String(open));more.textContent=open?"Fewer filters −":"More filters +"};const items=listing.dataset.listing==="rent"?rentals:sales; const q=new URLSearchParams(location.search);
+ fillTypes(byId("category"),items);byId("search").value=q.get("q")||"";if([...byId("category").options].some(o=>o.value===q.get("type")))byId("category").value=q.get("type");
+ draw=()=>{let a=items.filter(p=>{const s=byId("search").value.trim().toLowerCase(),cat=byId("category").value,price=byId("max-price").value,bed=byId("bedrooms")?.value,furn=byId("furnishing")?.value,status=byId("availability").value;
+ return (!s||[p.name,p.location,p.type].join(" ").toLowerCase().includes(s))&&(!cat||p.type===cat)&&(!price||p.price<=Number(price))&&(!bed||(bed==="3"?p.bedrooms>=3:p.bedrooms===Number(bed)))&&(!furn||p.furnishing===furn)&&(!status||p.status===status)&&(!byId("saved-only").checked||saved.has(p.id));});
+ if(byId("sort").value==="low")a.sort((a,b)=>a.price-b.price);if(byId("sort").value==="high")a.sort((a,b)=>b.price-a.price);
+ display("all-properties",a);byId("count").textContent=a.length+" "+(a.length===1?"property":"properties")+" found";}; 
+ listing.querySelectorAll("input,select").forEach(e=>e.addEventListener("input",draw));byId("reset").onclick=()=>{listing.querySelectorAll("input").forEach(e=>{if(e.type==="checkbox")e.checked=false;else e.value=""});listing.querySelectorAll("select").forEach(e=>e.selectedIndex=0);draw()};draw();}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-save]");if(b){toggleSave(b.dataset.save);if(byId("saved-only")?.checked)draw()}});
+const hs=byId("home-search");if(hs){let mode="buy";fillTypes(byId("home-type"),sales);hs.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;hs.querySelectorAll("[data-mode]").forEach(x=>{x.classList.toggle("selected",x===b);x.setAttribute("aria-pressed",String(x===b))});fillTypes(byId("home-type"),mode==="rent"?rentals:sales)});hs.addEventListener("submit",e=>{e.preventDefault();location.href=(mode==="rent"?"rentals.html":"properties.html")+"?"+new URLSearchParams(new FormData(hs))})}
+const slides=[...document.querySelectorAll(".hero-slide")];if(slides.length){let i=0,paused=matchMedia("(prefers-reduced-motion: reduce)").matches;const pause=document.querySelector('[data-slide="pause"]');const shift=n=>{i=(i+n+slides.length)%slides.length;slides.forEach((s,j)=>s.classList.toggle("active",j===i));byId("slide-count").textContent=String(i+1).padStart(2,"0")+" / "+String(slides.length).padStart(2,"0")};document.querySelector('[data-slide="prev"]').onclick=()=>shift(-1);document.querySelector('[data-slide="next"]').onclick=()=>shift(1);pause.textContent=paused?"Play":"Pause";pause.onclick=()=>{paused=!paused;pause.textContent=paused?"Play":"Pause"};setInterval(()=>{if(!paused&&!document.hidden)shift(1)},6500)}
+const track=document.querySelector(".client-track");if(track){[...track.children].forEach(el=>{let clone=el.cloneNode(true);clone.setAttribute("aria-hidden","true");track.append(clone)});byId("logo-pause").onclick=()=>{byId("logo-pause").textContent=track.classList.toggle("paused")?"Play logos":"Pause logos"}}
+if("IntersectionObserver" in window&&!matchMedia("(prefers-reduced-motion: reduce)").matches){const obs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in-view");obs.unobserve(e.target)}}),{threshold:0.08});document.querySelectorAll(".section-heading:not(.compact),.story").forEach(el=>{if(el.getBoundingClientRect().top>innerHeight){el.classList.add("reveal-ready");obs.observe(el)}})}
+const propSelect=byId("e-property");if(propSelect){catalogue.forEach(p=>propSelect.add(new Option(selectedProp(p)+(p.sample?" — Sample":""),selectedProp(p))));const q=new URLSearchParams(location.search),p=catalogue.find(x=>x.id===q.get("property"));if(p)propSelect.value=selectedProp(p);if(q.get("visit")==="1")byId("e-message").value="I would like to schedule a site visit. Please contact me.";}
+function formValues(form){return Object.fromEntries(new FormData(form));}
+function status(el,msg,ok=false){el.textContent=msg;el.classList.toggle("success",ok)}
+async function post(endpoint,data){let res;try{res=await fetch(API+endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data),signal:AbortSignal.timeout(90000)})}catch{throw new Error("Unable to reach the service. Please try again shortly.")}if(!res.ok){let msg="Request failed ("+res.status+"). Please try again.";try{const d=await res.json();msg=d.message||msg}catch{}throw Error(msg)}return res}
+function bindForm(id,statusId,handler){const form=byId(id);if(!form)return;form.addEventListener("submit",async e=>{e.preventDefault();if(!form.reportValidity())return;const btn=form.querySelector('button[type="submit"]')||form.querySelector("button"),st=byId(statusId);btn.disabled=true;status(st,"Submitting…");try{await handler(form,st)}catch(err){status(st,err.message||"Unable to submit.")}finally{btn.disabled=false}})}
+bindForm("brochure-form","brochure-status",async(form,st)=>{const r=await post("/api/brochure",formValues(form));if(!r.headers.get("content-type")?.includes("application/pdf"))throw Error("Unexpected brochure response.");const blob=await r.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="AREA-Property-Brochure.pdf";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);form.reset();status(st,"Details saved. Your brochure download has started.",true)});
+bindForm("enquiry-form","enquiry-status",async(form,st)=>{const wa=byId("continue-wa");wa.hidden=true;const r=await post("/api/enquiry",formValues(form)),d=await r.json();form.reset();status(st,"Your enquiry has been saved. Our team will be in touch.",true);if(number&&d.whatsappText){wa.href="https://wa.me/"+number+"?text="+encodeURIComponent(d.whatsappText);wa.hidden=false}});
+const owner=byId("owner-form");if(owner){owner.addEventListener("change",()=>{byId("price-label").textContent=owner.elements.purpose.value==="Rent"?"Expected monthly rent (optional)":"Expected selling price (optional)"})}
+bindForm("owner-form","owner-status",async(form,st)=>{const values=formValues(form);values.consent=form.elements.consent.checked;const r=await post("/api/owner-request",values),d=await r.json();form.reset();byId("price-label").textContent="Expected selling price (optional)";status(st,"Request received. AREA will contact you to discuss your property. Reference: "+d.id,true)});

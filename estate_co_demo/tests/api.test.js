@@ -1,0 +1,20 @@
+const { test, before, after } = require('node:test');
+const assert=require('node:assert/strict');
+const { once } = require('node:events');
+// Replace only the Sheets adapter in this process; no real credentials or contact records are used.
+const adapter=require.resolve('../services/googleSheets');
+const records=[];let fail=false;
+require.cache[adapter]={id:adapter,filename:adapter,loaded:true,exports:{appendToSheet:async(sheet,row)=>{if(fail)throw Error('mock failure');records.push({sheet,row})}}};
+const app=require('../server');
+let server,url;
+before(async()=>{server=app.listen(0,'127.0.0.1');await once(server,'listening');url='http://127.0.0.1:'+server.address().port});
+after(()=>server.close());
+const post=(path,body)=>fetch(url+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+const basic={name:'Test Owner',phone:'9876543210'};
+const owner={...basic,email:'test@example.invalid',purpose:'Rent',propertyType:'Apartment',propertyAddress:'Test locality',expectedPrice:'25000',consent:true};
+test('health and public routes, no private static exposure',async()=>{assert.equal((await fetch(url+'/api/health')).status,200);assert.equal((await fetch(url+'/rentals.html')).status,200);assert.equal((await fetch(url+'/estate_co_demo/private/sample-property-brochure.pdf')).status,404);assert.equal((await fetch(url+'/private/sample-property-brochure.pdf')).status,404)});
+test('valid brochure is gated by successful sheet save',async()=>{const r=await post('/api/brochure',basic);assert.equal(r.status,200);assert.match(r.headers.get('content-type'),/application\/pdf/);assert.equal(records.at(-1).sheet,'Leads');assert.equal(records.at(-1).row.length,7)});
+test('enquiry retains old spreadsheet schema',async()=>{const r=await post('/api/enquiry',{...basic,property:'Test rental'});assert.equal(r.status,200);assert.match((await r.json()).whatsappText,/Test rental/);assert.equal(records.at(-1).row.length,10)});
+test('owner request stored privately with correct schema and status',async()=>{const r=await post('/api/owner-request',owner);assert.equal(r.status,201);const d=await r.json();const last=records.at(-1);assert.equal(last.sheet,'OwnerRequests');assert.equal(last.row.length,14);assert.equal(last.row[0],d.id);assert.deepEqual(last.row.slice(-3),['New','PENDING','PENDING'])});
+test('invalid owner details or missing consent do not write rows',async()=>{const n=records.length;for(const invalid of [{...owner,phone:'123'},{...owner,consent:false},{...owner,propertyType:'bad'},{...owner,expectedPrice:'-5'}])assert.equal((await post('/api/owner-request',invalid)).status,400);assert.equal(records.length,n)});
+test('storage errors never falsely confirm',async()=>{fail=true;try{assert.equal((await post('/api/owner-request',owner)).status,503);assert.equal((await post('/api/enquiry',{...basic,property:'Test'})).status,500);assert.equal((await post('/api/brochure',basic)).status,500)}finally{fail=false}});

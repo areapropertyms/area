@@ -32,7 +32,7 @@ const sheets = google.sheets({
 
 async function appendToSheet(sheetName, row) {
 
-  if (!['Leads', 'Enquiries'].includes(sheetName)) {
+  if (!['Leads', 'Enquiries', 'OwnerRequests'].includes(sheetName)) {
     throw new Error('Invalid sheet name');
   }
 

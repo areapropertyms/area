@@ -1,60 +1,67 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Property details | Estate & Co.</title>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Property details | AREA Property</title>
+    <meta name="description" content="Explore specifications, photographs and enquiry options.">
+    <link rel="icon" href="Image/area.jpeg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="css/style.css" />
-  </head>
-  <body>
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body><a class="skip" href="#main">Skip to content</a>
     <header class="header">
-    <a class="logo" href="index.html">
-      <img src="Image\area.jpeg" alt="Area Property Logo" width="55" height="50">
-      <span>
-        Area Property
-        <small>LAND • PROPERTY • TRUST</small>
-      </span>
-    </a>
-      ><a class="back" href="properties.html">← All properties</a>
+        <div class="header-inner"><a class="logo" href="index.html"><img src="Image/area.jpeg" alt="AREA Property"
+                    width="54" height="54"><span>AREA <strong>PROPERTY</strong><small>LAND · PROPERTY ·
+                        TRUST</small></span></a><button class="hamb" type="button" aria-label="Open navigation"
+                aria-expanded="false" aria-controls="main-navigation">☰</button>
+            <nav id="main-navigation"><a href="index.html">Home</a><a href="properties.html">Buy</a><a
+                    href="rentals.html">Rent</a><a href="about.html">About us</a><a
+                    href="about.html#contact">Contact</a><a class="btn gold" href="list-property.html">List your
+                    property <span>↗</span></a></nav>
+        </div>
     </header>
-
-    
-    <main class="section detail-wrap" id="detail"></main>
-
-  <!-- FOOTER -->
-  <footer class="footer">
-
-    <a class="logo footlogo" href="index.html">
-
-      <img src="Image\area.jpeg" alt="Area Property Logo" width="55" height="50">
-
-      <span>
-        AREA PROPERTY
-        <small>LAND • PROPERTY • TRUST</small>
-      </span>
-
-    </a>
-
-    <p>
-      Thoughtful land choices begin with clear information.
-    </p>
-
-    <span>
-      © <span class="year"></span> Area Property. All Rights Reserved.
-    </span>
-
-  </footer>
-  
+    <main id="main">
+        <div class="container section detail-wrap" id="detail"></div>
+        <dialog id="lightbox" aria-label="Property image gallery"><button id="lightbox-close"
+                aria-label="Close image">×</button><button id="lightbox-prev" aria-label="Previous image">←</button><img
+                id="lightbox-image" alt="Property photograph"><button id="lightbox-next"
+                aria-label="Next image">→</button></dialog>
+    </main>
+    <footer class="footer">
+        <div class="footer-top container">
+            <div><a class="logo" href="index.html"><img src="Image/area.jpeg" alt="" width="54" height="54"><span>AREA
+                        <strong>PROPERTY</strong><small>LAND · PROPERTY · TRUST</small></span></a>
+                <p>Property guidance for Chennai and surrounding regions.</p>
+            </div>
+            <div>
+                <h3>Explore</h3><a href="properties.html">Buy property</a><a href="rentals.html">Rent property</a><a
+                    href="list-property.html">List your property</a>
+            </div>
+            <div>
+                <h3>AREA</h3><a href="about.html">About us</a><a href="about.html#contact">Contact</a><a
+                    href="about.html#brochure">Download brochure</a>
+            </div>
+            <div>
+                <h3>Get in touch</h3><a class="wa-contact" href="about.html#contact">WhatsApp enquiries ↗</a><a
+                    href="about.html#contact">Request a callback</a>
+            </div>
+        </div>
+        <div class="footer-bottom container"><span>© <span class="year"></span> AREA Property.</span><a
+                href="about.html#privacy">Privacy & data use</a></div>
+    </footer><a class="floating-wa wa-contact" href="about.html#contact" aria-label="Contact AREA on WhatsApp"><span
+            aria-hidden="true">✆</span><span>WhatsApp</span></a>
+    <script src="js/config.js"></script>
     <script src="js/properties.js"></script>
+    <script src="js/rentals.js"></script>
+    <script src="js/app.js"></script>
     <script src="js/detail.js"></script>
-    <script>
-      document
-        .querySelectorAll(".year")
-        .forEach((x) => (x.textContent = new Date().getFullYear()));
-    </script>
-  </body>
+</body>
+
 </html>

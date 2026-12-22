@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>List your property | AREA Property</title>
+    <meta name="description" content="Request a property listing for sale or rental.">
+    <link rel="icon" href="Image/area.jpeg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body><a class="skip" href="#main">Skip to content</a>
+    <header class="header">
+        <div class="header-inner"><a class="logo" href="index.html"><img src="Image/area.jpeg" alt="AREA Property"
+                    width="54" height="54"><span>AREA <strong>PROPERTY</strong><small>LAND · PROPERTY ·
+                        TRUST</small></span></a><button class="hamb" type="button" aria-label="Open navigation"
+                aria-expanded="false" aria-controls="main-navigation">☰</button>
+            <nav id="main-navigation"><a href="index.html">Home</a><a href="properties.html">Buy</a><a
+                    href="rentals.html">Rent</a><a href="about.html">About us</a><a
+                    href="about.html#contact">Contact</a><a class="btn gold" href="list-property.html"
+                    aria-current="page">List your property <span>↗</span></a></nav>
+        </div>
+    </header>
+    <main id="main">
+        <section class="page-hero">
+            <div class="container">
+                <p class="eyebrow">PROPERTY OWNERS</p>
+                <h1>Your property. Our expertise.</h1>
+                <p>Request a callback to discuss selling or renting your property.</p>
+            </div>
+        </section>
+        <section class="container section owner-layout">
+            <aside>
+                <div class="owner-photo"
+                    style="background-image:url('Image/demo/photo-1600596542815-ffad4c1539a9.jpg')"></div>
+                <h2>How it works</h2>
+                <ol class="steps">
+                    <li><strong>Share the basics</strong>
+                        <p>Send your name, contact and property location.</p>
+                    </li>
+                    <li><strong>Discuss the details</strong>
+                        <p>Our team will contact you about your requirements and terms.</p>
+                    </li>
+                    <li><strong>Review and publish</strong>
+                        <p>After agreement, we collect property photos and verified details for the appropriate
+                            catalogue.</p>
+                    </li>
+                </ol>
+            </aside>
+            <form id="owner-form" class="form-card">
+                <h2>Request a listing</h2>
+                <p>Fields marked * are required.</p>
+                <fieldset>
+                    <legend>What would you like to do? *</legend>
+                    <div class="purpose"><label><input type="radio" name="purpose" value="Sell" checked> Sell my
+                            property</label><label><input type="radio" name="purpose" value="Rent"> Rent my
+                            property</label></div>
+                </fieldset>
+                <div class="form-grid"><label>Full name *<input name="name" autocomplete="name" minlength="2"
+                            maxlength="100" required></label><label>Mobile number *<input name="phone" type="tel"
+                            inputmode="numeric" autocomplete="tel-national" pattern="[6-9][0-9]{9}" maxlength="10"
+                            required></label><label>Email (optional)<input name="email" type="email"
+                            autocomplete="email" maxlength="150"></label><label>Property type *<select
+                            name="propertyType" required>
+                            <option value="">Choose type</option>
+                            <option>Land / Plot</option>
+                            <option>Apartment</option>
+                            <option>Independent house</option>
+                            <option>Villa</option>
+                            <option>Commercial property</option>
+                            <option>Other</option>
+                        </select></label><label class="full">Property address / location *<textarea
+                            name="propertyAddress" rows="3" required maxlength="400"
+                            placeholder="Area, city, nearby landmark"></textarea></label><label>Property size
+                        (optional)<input name="propertySize" maxlength="60"
+                            placeholder="e.g. 1,200 sq.ft."></label><label><span id="price-label">Expected selling price
+                            (optional)</span><input name="expectedPrice" type="number" min="0" max="10000000000"
+                            placeholder="Amount in ₹"></label><label class="full">Additional details (optional)<textarea
+                            name="message" rows="3" maxlength="1000"></textarea></label></div><label
+                    class="check-label consent"><input name="consent" type="checkbox" required> I agree to be contacted
+                    by AREA regarding my listing request. <a href="about.html#privacy">Data use</a></label><button
+                    type="submit" class="btn dark full">Submit listing request ↗</button>
+                <p class="form-status" id="owner-status" role="status" aria-live="polite"></p>
+                <p class="form-note">This request is private and does not automatically publish your property. No photos
+                    or documents are needed yet.</p>
+            </form>
+        </section>
+    </main>
+    <footer class="footer">
+        <div class="footer-top container">
+            <div><a class="logo" href="index.html"><img src="Image/area.jpeg" alt="" width="54" height="54"><span>AREA
+                        <strong>PROPERTY</strong><small>LAND · PROPERTY · TRUST</small></span></a>
+                <p>Property guidance for Chennai and surrounding regions.</p>
+            </div>
+            <div>
+                <h3>Explore</h3><a href="properties.html">Buy property</a><a href="rentals.html">Rent property</a><a
+                    href="list-property.html">List your property</a>
+            </div>
+            <div>
+                <h3>AREA</h3><a href="about.html">About us</a><a href="about.html#contact">Contact</a><a
+                    href="about.html#brochure">Download brochure</a>
+            </div>
+            <div>
+                <h3>Get in touch</h3><a class="wa-contact" href="about.html#contact">WhatsApp enquiries ↗</a><a
+                    href="about.html#contact">Request a callback</a>
+            </div>
+        </div>
+        <div class="footer-bottom container"><span>© <span class="year"></span> AREA Property.</span><a
+                href="about.html#privacy">Privacy & data use</a></div>
+    </footer><a class="floating-wa wa-contact" href="about.html#contact" aria-label="Contact AREA on WhatsApp"><span
+            aria-hidden="true">✆</span><span>WhatsApp</span></a>
+    <script src="js/config.js"></script>
+    <script src="js/properties.js"></script>
+    <script src="js/rentals.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>

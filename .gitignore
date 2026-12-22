@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+node_modules/
+estate_co_demo/data/
+*service-account*.json
+*credentials*.json
+_site/
