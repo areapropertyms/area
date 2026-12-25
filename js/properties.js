@@ -113,31 +113,59 @@ window.PROPERTIES = [
   ]
 },
 
-  {
-    id: "green-acre",
-    name: "Green Acre",
-    type: "Agricultural",
-    location: "Tiruvallur, Tamil Nadu",
-    price: 1800000,
-    priceLabel: "₹ 18 Lakhs",
-    area: "2,400 sq. ft.",
-    dimensions: "40 × 60 ft.",
-    facing: "West",
-    road: "To be confirmed",
-    approval: "Verify land classification",
-    description:
-      "Sample open-land listing. Confirm land classification, permitted use, water, electricity, access, boundaries and title before publishing.",
-    features: [
-      "Agricultural category (sample)",
-      "Land classification to be checked",
-      "Water and electricity to be confirmed",
-      "Verify permitted land use",
-    ],
-    images: [
-      "Image/demo/photo-1500937386664-56d1dfef3854.jpg",
-      "Image/demo/photo-1500382017468-9049fed747ef.jpg",
-      "Image/demo/photo-1511497584788-876760111969.jpg",
-    ],
-  },
+
+{
+  id: "Temple-City",
+  name: "Temple City",
+  type: "Villa Plot",
+  location: "Thirukazhukundram, Tamil Nadu",
+  price: 0,
+  priceLabel: "Contact for Price",
+
+  totalProjectArea: "3.0 Acres",
+  area: "49 Plots with Varied Sizes",
+  road: "Excellent Connectivity to ECR, OMR & GST Road",
+  approval: "DTCP & RERA Approved",
+
+  description:
+    "Introducing Temple City by JaKSS4 Realtors, a landmark plotted development in the heart of Thirukazhukundram. Spread across 3.0 acres, this exclusive gated community features 49 premium villa plots with varied sizes, offering ready-to-construct Plug & Play villa plots. Strategically located near Four Points by Sheraton (Confluence Resort), Marutham Village Resort and FC Madras Football Academy, the project offers excellent connectivity to ECR, OMR and GST Road. With proximity to the upcoming Mamallapuram Satellite Township, Temple City is an ideal destination to build your dream home or make a promising property investment.",
+
+  features: [
+    "Total Plots: 49 Premium Plots",
+    "Project Area: 3.0 Acres",
+    "Plot Sizes: Various Sizes Available",
+    "Project Type: Ready-to-Construct Villa Plots",
+    "Community: Gated Community",
+    "Approval: DTCP & RERA Approved",
+    "Amenities: 10+ Modern Amenities",
+    "Location: Thirukazhukundram",
+    "Nearby: Upcoming Mamallapuram Satellite Township",
+    "Connectivity: ECR, OMR & GST Road"
+  ],
+
+  amenities: [
+    "Gated Community",
+    "Ready-to-Construct Villa Plots",
+    "10+ Modern Amenities"
+  ],
+
+  locationHighlights: [
+    "Four Points by Sheraton (Confluence Resort)",
+    "Marutham Village Resort",
+    "FC Madras Football Academy",
+    "Upcoming Mamallapuram Satellite Township",
+    "Mamallapuram Beach - 10 Minutes Drive",
+    "Chengalpet Railway Station - 20 Minutes Drive"
+  ],
+
+  contact: "Contact JaKSS4 Realtors for Enquiries",
+
+  images: [
+    "Client/Temple-City/gate.jpg",
+    "Client/Temple-City/land.jpg",
+    "Client/Temple-City/gate open.jpg"
+  ]
+},
+
 ];
 
